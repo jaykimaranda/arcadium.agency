@@ -1,0 +1,180 @@
+---
+// AEO: real question headings, answer-first copy, native <details> (works without JS),
+// plus FAQPage JSON-LD that mirrors the visible content.
+import JsonLd from '@/components/global/JsonLd.astro';
+import { faqSchema } from '@/lib/schema';
+import { faqs } from '@/data/home';
+import { site } from '@/lib/site';
+---
+
+<section id="faq" class="faq" aria-labelledby="faq-heading">
+  <div class="frame rails faq_frame">
+    <div class="faq_intro">
+      <p class="section-tag mono" data-reveal="fade">
+        006 · FAQ
+      </p>
+      <h2 id="faq-heading" class="section-title" data-reveal="lines">
+        <span class="line">
+          <span>
+            <span class="dim">Questions we hear </span>before every project.
+          </span>
+        </span>
+      </h2>
+      <p class="faq_note" data-reveal style="--i: 2">
+        Something not covered? Ask us on a 20-minute call.
+      </p>
+      <a href={site.bookingUrl} class="btn btn-accent btn-sm faq_btn" data-reveal style="--i: 3">
+        <span>Book a call</span>
+        <span aria-hidden="true">→</span>
+      </a>
+    </div>
+
+    <div class="faq_list">
+      {faqs.map((item, i) => (
+        <details class="faq_item" open={i === 0} data-reveal style={`--i: ${i}`}>
+          <summary>
+            <h3 class="faq_q">{item.question}</h3>
+            <span class="faq_icon" aria-hidden="true" />
+          </summary>
+          <p class="faq_a">{item.answer}</p>
+        </details>
+      ))}
+    </div>
+  </div>
+</section>
+<JsonLd schema={faqSchema(faqs)} />
+
+<style>
+  .faq {
+    background: var(--color-paper);
+    border-top: 1px solid var(--color-line);
+  }
+  .faq_frame {
+    display: flex;
+    gap: 64px;
+    padding-block: var(--space-section);
+  }
+  .faq_frame > * {
+    position: relative;
+    z-index: 1;
+  }
+  .faq_intro {
+    width: 560px;
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+  }
+  .faq_intro .section-title {
+    color: #000;
+  }
+  .faq_note {
+    padding-top: 4px;
+    font-size: 1.125rem;
+    line-height: 1.5;
+    color: var(--color-stone-700);
+  }
+  .faq_btn {
+    align-self: flex-start;
+  }
+  .faq_list {
+    flex: 1;
+    min-width: 0;
+    border-top: 1px solid var(--color-ink);
+  }
+  .faq_item {
+    border-bottom: 1px solid var(--color-stone-300);
+  }
+  summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.5rem;
+    min-height: 88px;
+    padding-block: 1.25rem;
+    cursor: pointer;
+    list-style: none;
+  }
+  summary::-webkit-details-marker {
+    display: none;
+  }
+  .faq_q {
+    font-size: clamp(1.1875rem, 1rem + 0.6vw, 1.5rem);
+    line-height: 1.25;
+    letter-spacing: -0.015em;
+    color: #000;
+  }
+  .faq_icon {
+    position: relative;
+    width: 24px;
+    height: 24px;
+    flex-shrink: 0;
+  }
+  .faq_icon::before,
+  .faq_icon::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 14px;
+    height: 1.5px;
+    background: #000;
+    transform: translate(-50%, -50%);
+    transition: transform var(--transition);
+  }
+  .faq_icon::after {
+    transform: translate(-50%, -50%) rotate(90deg);
+  }
+  details[open] .faq_icon::before {
+    background: var(--color-accent);
+  }
+  details[open] .faq_icon::after {
+    transform: translate(-50%, -50%) rotate(0deg);
+    opacity: 0;
+  }
+  summary:hover .faq_q {
+    color: var(--color-accent);
+  }
+  .faq_a {
+    max-width: 620px;
+    margin-top: -0.25rem;
+    padding-bottom: 28px;
+    font-size: var(--text-body);
+    line-height: 1.53;
+    color: var(--color-stone-700);
+  }
+
+  @media (max-width: 991px) {
+    .faq_frame {
+      flex-direction: column;
+      gap: 48px;
+    }
+    .faq_intro {
+      width: auto;
+    }
+  }
+  /* Motion: smooth open/close where supported */
+  .faq_q {
+    transition: color var(--transition);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    @supports selector(::details-content) {
+      .faq_item {
+        interpolate-size: allow-keywords;
+      }
+      .faq_item::details-content {
+        height: 0;
+        overflow: clip;
+        transition:
+          height 500ms var(--ease-out),
+          content-visibility 500ms allow-discrete;
+      }
+      .faq_item[open]::details-content {
+        height: auto;
+      }
+    }
+    .faq_item[open] .faq_a {
+      animation: fade-up 600ms var(--ease-out) both;
+    }
+  }
+</style>

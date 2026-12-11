@@ -1,0 +1,69 @@
+---
+// AEO-friendly FAQ: real question headings, answer-first copy, native <details>
+// (works without JS, keyboard accessible), plus matching FAQPage JSON-LD.
+import JsonLd from '@/components/global/JsonLd.astro';
+import { faqSchema } from '@/lib/schema';
+
+interface Props {
+  heading?: string;
+  items: { question: string; answer: string }[];
+  withSchema?: boolean; // turn off if the same Q&A is marked up elsewhere on the page
+}
+const { heading = 'Frequently asked questions', items, withSchema = true } = Astro.props;
+---
+
+<section class="section_faq" aria-labelledby="faq-heading">
+  <div class="padding-global">
+    <div class="container-small padding-section-medium">
+      <h2 id="faq-heading">{heading}</h2>
+      <div class="faq_list">
+        {items.map((item) => (
+          <details class="faq_item">
+            <summary>
+              <h3 class="faq_question">{item.question}</h3>
+            </summary>
+            <p class="faq_answer">{item.answer}</p>
+          </details>
+        ))}
+      </div>
+    </div>
+  </div>
+</section>
+{withSchema && <JsonLd schema={faqSchema(items)} />}
+
+<style>
+  .faq_list {
+    margin-top: var(--space-md);
+    border-top: 1px solid var(--color-border);
+  }
+  .faq_item {
+    border-bottom: 1px solid var(--color-border);
+    padding-block: var(--space-sm);
+  }
+  summary {
+    cursor: pointer;
+    list-style: none;
+    display: flex;
+    justify-content: space-between;
+    gap: var(--space-sm);
+  }
+  summary::-webkit-details-marker {
+    display: none;
+  }
+  summary::after {
+    content: '+';
+    font-size: var(--text-xl);
+    line-height: 1;
+  }
+  details[open] summary::after {
+    content: '−';
+  }
+  .faq_question {
+    font-size: var(--text-lg);
+    font-family: var(--font-body);
+  }
+  .faq_answer {
+    margin-top: var(--space-xs);
+    color: var(--color-text-muted);
+  }
+</style>

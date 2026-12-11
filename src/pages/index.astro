@@ -1,0 +1,33 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import HomeHero from '@/components/home/HomeHero.astro';
+import ProofStrip from '@/components/home/ProofStrip.astro';
+import SelectedWork from '@/components/home/SelectedWork.astro';
+import WhyUs from '@/components/home/WhyUs.astro';
+import Services from '@/components/home/Services.astro';
+import Process from '@/components/home/Process.astro';
+import Clients from '@/components/home/Clients.astro';
+import HomeFaq from '@/components/home/HomeFaq.astro';
+import TrustRow from '@/components/home/TrustRow.astro';
+import FinalCta from '@/components/home/FinalCta.astro';
+import { organizationSchema, websiteSchema } from '@/lib/schema';
+
+const schema = [organizationSchema(Astro.site), websiteSchema(Astro.site)];
+---
+
+<BaseLayout
+  title="Arcadium | Fast, premium Webflow & Astro websites"
+  description="Arcadium designs and builds fast, SEO-ready websites on Webflow and Astro for SaaS, AI and service brands. Most sites go live in under two weeks."
+  schema={schema}
+>
+  <HomeHero />
+  <ProofStrip />
+  <SelectedWork />
+  <WhyUs />
+  <Services />
+  <Process />
+  <Clients />
+  <HomeFaq />
+  <TrustRow />
+  <FinalCta />
+</BaseLayout>

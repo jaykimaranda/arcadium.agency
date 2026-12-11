@@ -1,0 +1,316 @@
+---
+import { Image } from 'astro:assets';
+import { services } from '@/data/home';
+
+const pad = (n: number) => String(n).padStart(2, '0');
+---
+
+<section id="services" class="services is-dark" aria-labelledby="services-heading">
+  <div class="frame rails services_frame">
+    <div class="services_intro">
+      <p class="section-tag mono" data-reveal="fade">
+        003 · Services
+      </p>
+      <h2 id="services-heading" class="section-title" data-reveal="lines">
+        <span class="line">
+          <span>
+            <span class="services_dim">Five ways we help. </span>One team from brief to launch.
+          </span>
+        </span>
+      </h2>
+    </div>
+
+    <div class="services_body" data-reveal style="--i: 2">
+      <div class="services_list" role="tablist" aria-label="Services" aria-orientation="vertical">
+        {services.map((s, i) => (
+          <button
+            class="services_item"
+            role="tab"
+            id={`service-tab-${s.id}`}
+            aria-controls={`service-panel-${s.id}`}
+            aria-selected={i === 0 ? 'true' : 'false'}
+            tabindex={i === 0 ? 0 : -1}
+          >
+            <span class="services_num mono">{pad(i + 1)}</span>
+            <span class="services_name">{s.name}</span>
+          </button>
+        ))}
+      </div>
+
+      <div class="services_panels">
+        {services.map((s, i) => (
+          <div
+            class="services_panel"
+            role="tabpanel"
+            id={`service-panel-${s.id}`}
+            aria-labelledby={`service-tab-${s.id}`}
+            hidden={i !== 0}
+          >
+            <div class="services_visual">
+              <Image
+                src={s.image}
+                alt=""
+                class="cover-img"
+                widths={[480, 752, 1504]}
+                sizes="(max-width: 991px) 92vw, 752px"
+              />
+            </div>
+            <p class="services_text">
+              {s.isNew && <span class="services_new mono">New</span>}
+              {s.text}
+            </p>
+            <div class="services_meta">
+              <ul class="services_tags" role="list">
+                {s.tags.map((t) => (
+                  <li class="services_tag mono">{t}</li>
+                ))}
+              </ul>
+              <a href="/#work" class="services_cta mono">
+                {s.cta} →
+              </a>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  const tabs = Array.from(document.querySelectorAll<HTMLButtonElement>('.services_item'));
+  function select(tab: HTMLButtonElement, focus = false) {
+    tabs.forEach((t) => {
+      const on = t === tab;
+      t.setAttribute('aria-selected', String(on));
+      t.tabIndex = on ? 0 : -1;
+      const panel = document.getElementById(t.getAttribute('aria-controls') ?? '');
+      if (panel) panel.hidden = !on;
+    });
+    if (focus) tab.focus();
+  }
+  const hoverable = window.matchMedia('(hover: hover) and (min-width: 992px)');
+  tabs.forEach((tab, i) => {
+    tab.addEventListener('click', () => select(tab));
+    tab.addEventListener('mouseenter', () => {
+      if (hoverable.matches) select(tab);
+    });
+    tab.addEventListener('keydown', (e) => {
+      const dir = ['ArrowDown', 'ArrowRight'].includes(e.key)
+        ? 1
+        : ['ArrowUp', 'ArrowLeft'].includes(e.key)
+          ? -1
+          : 0;
+      if (!dir) return;
+      e.preventDefault();
+      select(tabs[(i + dir + tabs.length) % tabs.length], true);
+    });
+  });
+</script>
+
+<style>
+  .services_frame {
+    display: flex;
+    flex-direction: column;
+    gap: 80px;
+    padding-block: clamp(5rem, 3rem + 5vw, 8rem);
+  }
+  .services_frame > * {
+    position: relative;
+    z-index: 1;
+  }
+  .services_intro {
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+    max-width: 880px;
+  }
+  .services_intro .section-title {
+    color: var(--color-paper);
+  }
+  .services_dim {
+    color: var(--color-stone-500);
+  }
+  .services_body {
+    display: flex;
+    gap: 64px;
+    padding-top: 48px;
+    border-top: 1px solid var(--color-line-dark);
+  }
+  .services_list {
+    width: 560px;
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+  }
+  .services_item {
+    display: flex;
+    align-items: baseline;
+    gap: 24px;
+    padding-block: 22px;
+    border-bottom: 1px solid var(--color-line-dark);
+    text-align: left;
+  }
+  .services_num {
+    width: 40px;
+    flex-shrink: 0;
+    font-size: 0.8125rem;
+    letter-spacing: 0;
+    color: var(--color-stone-500);
+    transition: color var(--transition);
+  }
+  .services_name {
+    font-size: clamp(1.75rem, 1.2rem + 1.8vw, 2.75rem);
+    line-height: 1.09;
+    letter-spacing: -0.035em;
+    color: var(--color-stone-600);
+    transition: color var(--transition);
+  }
+  .services_item:hover .services_name {
+    color: rgb(255 255 255 / 80%);
+  }
+  .services_item[aria-selected='true'] .services_num {
+    color: var(--color-signal);
+  }
+  .services_item[aria-selected='true'] .services_name {
+    color: #fff;
+  }
+  .services_panels {
+    flex: 1;
+    min-width: 0;
+  }
+  .services_panel {
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+  }
+  .services_panel[hidden] {
+    display: none;
+  }
+  .services_visual {
+    position: relative;
+    height: clamp(260px, 29vw, 420px);
+    border: 1px solid var(--color-line-dark);
+    border-radius: var(--radius-1);
+    background: var(--color-ink-2);
+    overflow: hidden;
+  }
+  .services_text {
+    max-width: 620px;
+    font-size: clamp(1.25rem, 1.1rem + 0.5vw, 1.5rem);
+    line-height: 1.29;
+    letter-spacing: -0.01em;
+    color: #fff;
+  }
+  .services_new {
+    display: inline-block;
+    margin-right: 0.5rem;
+    padding: 3px 8px;
+    vertical-align: middle;
+    border-radius: var(--radius-pill);
+    background: var(--color-signal);
+    color: var(--color-ink);
+    font-size: 0.6875rem;
+  }
+  .services_meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 1rem;
+  }
+  .services_tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .services_tag {
+    padding: 7px 12px;
+    border: 1px solid rgb(255 255 255 / 16%);
+    border-radius: var(--radius-pill);
+    color: rgb(255 255 255 / 80%);
+  }
+  .services_cta {
+    font-size: 0.8125rem;
+    letter-spacing: 0.05em;
+    color: #fff;
+  }
+  .services_cta:hover {
+    color: var(--color-signal);
+  }
+
+  @media (max-width: 991px) {
+    .services_frame {
+      gap: 48px;
+    }
+    .services_body {
+      flex-direction: column;
+      gap: 32px;
+      padding-top: 24px;
+    }
+    .services_list {
+      width: auto;
+    }
+    .services_item {
+      padding-block: 16px;
+    }
+  }
+  /* Motion: active-item indicator + panel transitions */
+  .services_item {
+    position: relative;
+  }
+  .services_item::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -1px;
+    height: 1px;
+    background: var(--color-signal);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 700ms var(--ease-out);
+  }
+  .services_item[aria-selected='true']::after {
+    transform: scaleX(1);
+  }
+  .services_name {
+    transition:
+      color var(--transition),
+      transform 500ms var(--ease-out);
+  }
+  .services_item[aria-selected='true'] .services_name {
+    transform: translateX(10px);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .services_panel:not([hidden]) .services_visual {
+      animation: svc-wipe 900ms var(--ease-in-out) both;
+    }
+    .services_panel:not([hidden]) .services_visual :global(img) {
+      animation: svc-zoom 1400ms var(--ease-out) both;
+    }
+    .services_panel:not([hidden]) .services_text,
+    .services_panel:not([hidden]) .services_meta {
+      animation: fade-up 800ms var(--ease-out) both;
+      animation-delay: 220ms;
+    }
+    .services_panel:not([hidden]) .services_meta {
+      animation-delay: 320ms;
+    }
+  }
+  @keyframes svc-wipe {
+    from {
+      clip-path: inset(0 100% 0 0);
+    }
+    to {
+      clip-path: inset(0);
+    }
+  }
+  @keyframes svc-zoom {
+    from {
+      transform: scale(1.15);
+    }
+    to {
+      transform: none;
+    }
+  }
+</style>

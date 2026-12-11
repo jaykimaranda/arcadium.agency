@@ -1,0 +1,307 @@
+---
+import { processSteps } from '@/data/home';
+
+const pad = (n: number) => String(n).padStart(2, '0');
+---
+
+<section id="process" class="process" aria-labelledby="process-heading">
+  <div class="frame rails process_frame">
+    <div class="process_head">
+      <div class="process_intro">
+        <p class="section-tag mono" data-reveal="fade">
+          004 · Process
+        </p>
+        <h2 id="process-heading" class="section-title" data-reveal="lines">
+          <span class="line">
+            <span>
+              <span class="dim">From first call to live site </span>in under two weeks.
+            </span>
+          </span>
+        </h2>
+      </div>
+      <p class="process_count mono" aria-hidden="true">
+        <span class="process_count-now">
+          <span class="process_count-static">01</span>
+        </span>{' '}
+        / {pad(processSteps.length)}
+      </p>
+    </div>
+
+    <ol class="process_steps" role="list">
+      {processSteps.map((step, i) => (
+        <li
+          class:list={['process_step', { 'is-first': i === 0 }]}
+          data-reveal
+          style={`--i: ${i}; --start: ${i * 11}%; --end: ${(i + 1) * 11}%`}
+        >
+          <p class="process_label mono">
+            {pad(i + 1)} · {step.label}
+          </p>
+          <h3 class="process_name">{step.name}</h3>
+          <p class="process_text">{step.text}</p>
+        </li>
+      ))}
+    </ol>
+  </div>
+</section>
+
+<style>
+  .process {
+    background: var(--color-paper);
+  }
+  .process_frame {
+    display: flex;
+    flex-direction: column;
+    gap: 80px;
+    padding-block: var(--space-section);
+  }
+  .process_frame > * {
+    position: relative;
+    z-index: 1;
+  }
+  .process_head {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 2rem;
+  }
+  .process_intro {
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+    max-width: 880px;
+  }
+  .process_intro .section-title {
+    color: #000;
+  }
+  .process_count {
+    padding-bottom: 8px;
+    font-size: 0.8125rem;
+    letter-spacing: 0.05em;
+    color: var(--color-stone-700);
+  }
+  .process_steps {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+  }
+  .process_step {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding: 28px 24px 0 0;
+    border-top: 2px solid var(--color-stone-300);
+  }
+  .process_step.is-first {
+    border-top-color: var(--color-accent);
+  }
+  .process_label {
+    color: var(--color-stone-700);
+  }
+  .is-first .process_label {
+    color: var(--color-accent);
+  }
+  .process_name {
+    font-size: var(--text-h3);
+    line-height: 1.12;
+    letter-spacing: -0.025em;
+    color: #000;
+  }
+  .process_text {
+    font-size: var(--text-body);
+    line-height: 1.47;
+    color: var(--color-stone-700);
+  }
+
+  @media (max-width: 991px) {
+    .process_frame {
+      gap: 48px;
+    }
+    .process_steps {
+      grid-template-columns: repeat(2, 1fr);
+      row-gap: 40px;
+    }
+  }
+  @media (max-width: 767px) {
+    .process_count {
+      display: none;
+    }
+    .process_steps {
+      grid-template-columns: 1fr;
+      row-gap: 32px;
+    }
+  }
+  /* Motion: steps fill in as you scroll, counter follows */
+  @property --step {
+    syntax: '<integer>';
+    inherits: false;
+    initial-value: 1;
+  }
+  .process_step {
+    position: relative;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      .process_frame {
+        timeline-scope: --process;
+      }
+      .process_steps {
+        view-timeline: --process block;
+      }
+      .process_step.is-first {
+        border-top-color: var(--color-stone-300);
+      }
+      /* Filled line + a highlight that keeps travelling along it */
+      .process_step::before {
+        content: '';
+        position: absolute;
+        top: -2px;
+        left: 0;
+        right: 0;
+        height: 2px;
+        background:
+          linear-gradient(90deg, transparent 0%, rgb(255 255 255 / 85%) 50%, transparent 100%) 0 0 /
+            40% 100% no-repeat,
+          var(--color-accent);
+        transform: scaleX(0);
+        transform-origin: left;
+        animation:
+          step-fill linear both,
+          step-shimmer 2.6s linear infinite;
+        animation-timeline: --process, auto;
+        animation-range:
+          contain var(--start) contain var(--end),
+          normal;
+        animation-delay: 0s, calc(var(--i) * 0.35s);
+      }
+
+      /* Glowing head that rides the front of the line while the step fills */
+      .process_step::after {
+        content: '';
+        position: absolute;
+        top: -6px;
+        left: 0;
+        width: 10px;
+        height: 10px;
+        margin-left: -5px;
+        border-radius: 50%;
+        background: var(--color-accent);
+        box-shadow: 0 0 0 0 rgb(59 59 255 / 45%);
+        opacity: 0;
+        animation:
+          step-head linear both,
+          step-pulse 1.6s ease-out infinite;
+        animation-timeline: --process, auto;
+        animation-range:
+          contain var(--start) contain var(--end),
+          normal;
+      }
+
+      /* Steps not reached yet wait dimmed and lowered, then rise in as the line arrives */
+      .process_name,
+      .process_text {
+        animation: step-wake linear both;
+        animation-timeline: --process;
+        animation-range: contain calc(var(--start) - 4%) contain var(--end);
+      }
+      .process_text {
+        animation-range: contain var(--start) contain calc(var(--end) + 4%);
+      }
+      .process_label {
+        animation: step-label linear both;
+        animation-timeline: --process;
+        animation-range: contain var(--start) contain var(--end);
+      }
+      .process_count-now {
+        counter-reset: step var(--step);
+        animation: step-count linear both;
+        animation-timeline: --process;
+        animation-range: contain 0% contain 55%;
+      }
+      .process_count-now::after {
+        content: counter(step, decimal-leading-zero);
+        color: var(--color-accent);
+        display: inline-block;
+        animation: count-breathe 1.6s ease-in-out infinite;
+      }
+      .process_count-static {
+        display: none;
+      }
+    }
+  }
+  @keyframes step-fill {
+    to {
+      transform: none;
+    }
+  }
+  @keyframes step-label {
+    from {
+      color: var(--color-stone-700);
+    }
+    to {
+      color: var(--color-accent);
+    }
+  }
+  @keyframes step-shimmer {
+    from {
+      background-position:
+        -60% 0,
+        0 0;
+    }
+    to {
+      background-position:
+        160% 0,
+        0 0;
+    }
+  }
+  @keyframes step-head {
+    0% {
+      left: 0%;
+      opacity: 0;
+    }
+    6% {
+      opacity: 1;
+    }
+    94% {
+      opacity: 1;
+    }
+    100% {
+      left: 100%;
+      opacity: 0;
+    }
+  }
+  @keyframes step-pulse {
+    0% {
+      box-shadow: 0 0 0 0 rgb(59 59 255 / 55%);
+    }
+    100% {
+      box-shadow: 0 0 0 12px rgb(59 59 255 / 0%);
+    }
+  }
+  @keyframes step-wake {
+    from {
+      opacity: 0.35;
+      transform: translate3d(0, 10px, 0);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  @keyframes count-breathe {
+    0%,
+    100% {
+      transform: none;
+    }
+    50% {
+      transform: translateY(-2px);
+    }
+  }
+  @keyframes step-count {
+    from {
+      --step: 1;
+    }
+    to {
+      --step: 5;
+    }
+  }
+</style>

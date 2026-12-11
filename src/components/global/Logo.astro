@@ -1,0 +1,72 @@
+---
+interface Props {
+  variant?: 'dark' | 'light'; // dark = navy mark on light bg (header); light = white mark (footer)
+}
+const { variant = 'dark' } = Astro.props;
+---
+
+<span class:list={['logo', `logo--${variant}`]}>
+  {variant === 'dark' ? (
+    <span class="logo_mark" aria-hidden="true">
+      <svg width="28" height="17" viewBox="0 0 708 422" xmlns="http://www.w3.org/2000/svg">
+        <path
+          d="M0 416 L380 12 Q390 0 406 0 L694 0 L570 126 L348 126 C322 126 306 140 302 166 L293 232 Q291 240 286 246 L122 416 Z"
+          fill="#fff"
+        />
+        <path
+          d="M186 418 L402 177 Q412 166 426 166 L706 166 L606 266 L374 266 L240 418 Z"
+          fill="#fff"
+        />
+        <path d="M340 422 L418 321 Q426 311 440 311 L708 311 L598 422 Z" fill="#fff" />
+      </svg>
+    </span>
+  ) : (
+    <svg
+      class="logo_svg"
+      width="34"
+      height="34"
+      viewBox="0 0 34 34"
+      xmlns="http://www.w3.org/2000/svg"
+      aria-hidden="true"
+    >
+      <rect width="34" height="34" rx="8" fill="#fff" />
+      <path d="M8 25 L15.5 9 L18.5 9 L11 25 Z" fill="#0D1E4C" />
+      <path d="M15.5 13.2 L27 13.2 L25.8 15.6 L14.4 15.6 Z" fill="#0D1E4C" />
+      <path d="M13.6 17.2 L25.1 17.2 L23.9 19.6 L12.5 19.6 Z" fill="#0D1E4C" />
+      <path d="M11.7 21.2 L23.2 21.2 L22 23.6 L10.6 23.6 Z" fill="#0D1E4C" />
+      <path d="M17.4 9 L28.9 9 L27.7 11.4 L16.3 11.4 Z" fill="#0D1E4C" />
+    </svg>
+  )}
+  <span class="logo_word">ARCADIUM</span>
+</span>
+
+<style>
+  .logo {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .logo_mark {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 11px;
+    background: var(--color-brand-navy);
+    flex-shrink: 0;
+  }
+  .logo_word {
+    font-family: var(--font-sans);
+    font-size: 1.25rem;
+    font-weight: 700;
+    letter-spacing: 0.01em;
+    line-height: 1.2;
+  }
+  .logo--dark .logo_word {
+    color: var(--color-brand-navy-text);
+  }
+  .logo--light .logo_word {
+    color: #fff;
+  }
+</style>

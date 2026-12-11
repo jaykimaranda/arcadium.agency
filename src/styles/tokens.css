@@ -1,0 +1,80 @@
+/* Design tokens — from Paper file "Arcadium Agency" (Home · Desktop 1440).
+   --font-sans / --font-mono are defined by the Fonts API (astro.config.mjs). */
+:root {
+  /* Color */
+  --color-ink: #0e0e0c;
+  --color-ink-2: #1c1c1a;
+  --color-bone: #f4f2ec;
+  --color-paper: #ffffff;
+  --color-stone-50: #f7f6f3;
+  --color-stone-100: #e8e5dd;
+  --color-stone-300: #d3cfc4;
+  --color-stone-500: #8a867c;
+  --color-stone-600: #77736a;
+  --color-stone-700: #4e4b44;
+  --color-line: rgb(14 14 12 / 8%);
+  --color-line-dark: rgb(255 255 255 / 10%);
+  --color-rail-dark: rgb(255 255 255 / 9%);
+  --color-accent: #3b3bff;
+  --color-accent-ink: #ffffff;
+  --color-signal: #c6f432;
+  --color-brand-navy: #0b1f4b;
+  --color-brand-navy-text: #0d1e4c;
+
+  /* Template aliases (used by shared components) */
+  --color-text: var(--color-ink);
+  --color-text-muted: var(--color-stone-700);
+  --color-bg: var(--color-paper);
+  --color-bg-alt: var(--color-stone-50);
+  --color-brand: var(--color-accent);
+  --color-brand-contrast: var(--color-accent-ink);
+  --color-border: var(--color-stone-300);
+  --font-body: var(--font-sans);
+  --font-heading: var(--font-sans);
+
+  /* Type scale — fluid between mobile and the 1440 design */
+  --text-label: 0.75rem; /* 12px mono labels */
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-body: clamp(1rem, 0.95rem + 0.2vw, 1.0625rem); /* 17px */
+  --text-lead: clamp(1.125rem, 1rem + 0.45vw, 1.3125rem); /* 21px */
+  --text-h3: clamp(1.5rem, 1.2rem + 1vw, 2rem); /* 32px */
+  --text-h2: clamp(2.25rem, 1.5rem + 2.6vw, 3.5rem); /* 56px */
+  --text-h2-xl: clamp(2.5rem, 1.4rem + 4.2vw, 5.5rem); /* 88px */
+  --text-display: clamp(3rem, 1.6rem + 6.5vw, 7.75rem); /* 124px */
+  --text-stat: clamp(3.5rem, 2rem + 5vw, 6.5rem); /* 104px */
+  --text-case: clamp(3rem, 1.5rem + 6.2vw, 8.25rem); /* 132px */
+  --leading-tight: 1;
+  --leading-normal: 1.5;
+  --tracking-display: -0.05em;
+  --tracking-h2: -0.035em;
+  --tracking-mono: 0.06em;
+
+  /* Spacing */
+  --space-xs: 0.5rem;
+  --space-sm: 1rem;
+  --space-md: 2rem;
+  --space-lg: 4rem;
+  --space-xl: 6rem;
+  --space-xxl: 8rem;
+  --space-section: clamp(5rem, 3rem + 6vw, 9rem); /* 144px */
+
+  /* Layout: 1440 frame, rails at 40px, content inset 64px (1312 wide) */
+  --frame-max: 90rem; /* 1440px */
+  --rail-x: clamp(0.75rem, 2.78vw, 2.5rem); /* 40px */
+  --pad-x: clamp(1.25rem, 4.44vw, 4rem); /* 64px */
+  --padding-global: var(--pad-x);
+  --container-small: 40rem;
+  --container-medium: 64rem;
+  --container-large: 82rem; /* 1312px */
+
+  /* Radius */
+  --radius-1: 4px;
+  --radius-2: 6px;
+  --radius-pill: 999px;
+  --radius-sm: 4px;
+  --radius-md: 4px;
+  --radius-lg: 6px;
+
+  --transition: 200ms ease;
+}

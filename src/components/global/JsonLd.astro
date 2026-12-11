@@ -1,0 +1,10 @@
+---
+// Renders one or more JSON-LD objects. Escapes "<" so content can't break out of the script tag.
+interface Props {
+  schema: object | object[];
+}
+const { schema } = Astro.props;
+const json = JSON.stringify(schema).replace(/</g, '\\u003c');
+---
+
+<script type="application/ld+json" set:html={json} />

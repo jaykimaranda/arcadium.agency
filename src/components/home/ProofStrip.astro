@@ -1,0 +1,93 @@
+---
+import { stats } from '@/data/home';
+---
+
+<section class="proof" aria-label="Studio in numbers">
+  <ul class="proof_frame" role="list">
+    {stats.map((s, i) => (
+      <li class="proof_item" data-reveal style={`--i: ${i}`}>
+        <p class:list={['proof_value', { 'is-accent': s.accent }]}>
+          {s.count !== undefined
+            ? [<span data-count={s.count}>{s.count}</span>, s.suffix]
+            : s.value}
+        </p>
+        <p class="proof_label mono">
+          <span>{s.label}</span>
+          <span aria-hidden="true">→</span>
+        </p>
+      </li>
+    ))}
+  </ul>
+</section>
+
+<style>
+  .proof {
+    background: var(--color-paper);
+    border-bottom: 1px solid var(--color-line);
+  }
+  .proof_frame {
+    max-width: var(--frame-max);
+    margin-inline: auto;
+    padding-inline: var(--rail-x);
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+  }
+  .proof_item {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 20px;
+    padding: 56px 24px 40px;
+    border-right: 1px solid var(--color-line);
+  }
+  .proof_item:first-child {
+    padding-left: 20px;
+    border-left: 1px solid var(--color-line);
+  }
+  .proof_value {
+    font-size: var(--text-stat);
+    line-height: 0.96;
+    letter-spacing: var(--tracking-display);
+    color: #000;
+    white-space: nowrap;
+  }
+  .proof_value.is-accent {
+    color: var(--color-accent);
+  }
+  .proof_label {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.5rem;
+    letter-spacing: 0.05em;
+    color: var(--color-stone-700);
+  }
+
+  @media (max-width: 991px) {
+    .proof_frame {
+      grid-template-columns: repeat(2, 1fr);
+    }
+    .proof_item {
+      padding: 40px 20px 32px;
+      border-bottom: 1px solid var(--color-line);
+    }
+    .proof_item:nth-child(odd) {
+      border-left: 1px solid var(--color-line);
+      padding-left: 20px;
+    }
+    .proof_item:nth-child(n + 3) {
+      border-bottom: 0;
+    }
+  }
+  @media (max-width: 479px) {
+    .proof_frame {
+      grid-template-columns: 1fr;
+    }
+    .proof_item {
+      border-left: 1px solid var(--color-line);
+      border-bottom: 1px solid var(--color-line) !important;
+    }
+    .proof_item:last-child {
+      border-bottom: 0 !important;
+    }
+  }
+</style>

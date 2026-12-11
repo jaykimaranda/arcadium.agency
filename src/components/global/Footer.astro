@@ -1,0 +1,308 @@
+---
+import { Image } from 'astro:assets';
+import footerBg from '@/assets/images/footer-bg.jpg';
+import Logo from '@/components/global/Logo.astro';
+import { site } from '@/lib/site';
+import { services } from '@/data/home';
+
+const year = new Date().getFullYear();
+const socials = [
+  { label: 'LinkedIn', href: site.social.linkedin },
+  { label: 'X', href: site.social.x },
+  { label: 'Dribbble', href: site.social.dribbble },
+].filter((s) => s.href);
+---
+
+<footer class="footer is-dark">
+  <Image
+    src={footerBg}
+    alt=""
+    class="cover-img footer_bg"
+    widths={[768, 1440, 2880]}
+    sizes="100vw"
+  />
+  <div class="footer_scrim" aria-hidden="true"></div>
+  <div class="frame rails footer_frame">
+    <p class="footer_big" aria-hidden="true" data-reveal="lines">
+      <span class="line">
+        <span class="dim" style="--l: 0">
+          Built fast.
+        </span>
+      </span>
+      <span class="line">
+        <span style="--l: 1">Built to keep selling.</span>
+      </span>
+    </p>
+
+    <div class="footer_main" data-reveal>
+      <div class="footer_brand">
+        <a href="/" aria-label={`${site.name} home`}>
+          <Logo variant="light" />
+        </a>
+        <p class="footer_tagline">{site.tagline}</p>
+      </div>
+
+      <div class="footer_cols">
+        <nav class="footer_col" aria-label="Work">
+          <p class="footer_head mono">Work</p>
+          <a href="/#work">Bullseyes AI</a>
+          <a href="https://www.wisk.ai/" rel="noopener">
+            Wisk
+          </a>
+          <a href="https://www.solarscada.com/" rel="noopener">
+            SolarSCADA
+          </a>
+          <a href="/#work">All projects</a>
+        </nav>
+        <nav class="footer_col" aria-label="Services">
+          <p class="footer_head mono">Services</p>
+          {services.map((s) => (
+            <a href="/#services">{s.name}</a>
+          ))}
+        </nav>
+        <nav class="footer_col" aria-label="Company">
+          <p class="footer_head mono">Company</p>
+          <a href="/#about">About</a>
+          <a href="/#process">Process</a>
+          <a href="/#faq">FAQ</a>
+          <a href="/#contact">Contact</a>
+        </nav>
+        <form class="footer_news" method="post" action={site.newsletterAction || undefined}>
+          <label for="footer-email" class="footer_head mono">
+            One email a month on Webflow + conversion. No spam.
+          </label>
+          <div class="footer_field">
+            <input
+              id="footer-email"
+              name="email"
+              type="email"
+              autocomplete="email"
+              placeholder="you@company.com"
+              required
+            />
+            <input
+              type="text"
+              name="company"
+              tabindex="-1"
+              autocomplete="off"
+              class="sr-only"
+              aria-hidden="true"
+            />
+            <button type="submit" aria-label="Subscribe">
+              →
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div class="footer_bottom mono">
+      <p>
+        © {year} Arcadium Agency · <a href="/privacy">Privacy</a> · <a href="/terms">Terms</a>
+      </p>
+      <p class="footer_social">
+        {socials.map((s, i) => (
+          <>
+            {i > 0 && ' · '}
+            <a href={s.href} rel="noopener">
+              {s.label}
+            </a>
+          </>
+        ))}
+      </p>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .footer {
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+    border-top: 1px solid var(--color-line-dark);
+  }
+  .footer_bg {
+    z-index: -2;
+    object-position: center top;
+  }
+  .footer_scrim {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(
+      180deg,
+      #0e0e0c 0%,
+      rgb(14 14 12 / 35%) 16%,
+      rgb(14 14 12 / 20%) 40%,
+      rgb(14 14 12 / 85%) 62%,
+      #0e0e0c 74%
+    );
+  }
+  .footer_frame {
+    display: flex;
+    flex-direction: column;
+    gap: 80px;
+    padding-top: clamp(22rem, 15rem + 20vw, 35rem);
+    padding-bottom: 32px;
+  }
+  .footer_frame > * {
+    position: relative;
+    z-index: 1;
+  }
+  .footer_big {
+    position: absolute !important;
+    top: clamp(3rem, 2rem + 3vw, 4.5rem);
+    left: var(--pad-x);
+    right: var(--pad-x);
+    max-width: 900px;
+    font-size: var(--text-h2-xl);
+    line-height: 1;
+    letter-spacing: -0.045em;
+    color: #fff;
+  }
+  .footer_big .dim {
+    color: rgb(255 255 255 / 55%);
+  }
+  .footer_main {
+    display: flex;
+    gap: 64px;
+  }
+  .footer_brand {
+    width: 440px;
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+  .footer_tagline {
+    max-width: 320px;
+    font-size: 1.125rem;
+    line-height: 1.44;
+    color: rgb(255 255 255 / 70%);
+  }
+  .footer_cols {
+    flex: 1;
+    display: flex;
+    gap: 32px;
+  }
+  .footer_col {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .footer_col a {
+    font-size: 1rem;
+    line-height: 1.25;
+    color: rgb(255 255 255 / 85%);
+  }
+  .footer_col a:hover,
+  .footer_bottom a:hover {
+    color: #fff;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .footer_head {
+    display: block;
+    padding-bottom: 6px;
+    line-height: 1.5;
+    color: rgb(255 255 255 / 50%);
+  }
+  .footer_news {
+    width: 300px;
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .footer_field {
+    display: flex;
+    align-items: center;
+    height: 48px;
+    padding: 4px 4px 4px 16px;
+    border: 1px solid rgb(255 255 255 / 16%);
+    border-radius: var(--radius-1);
+  }
+  .footer_field:focus-within {
+    border-color: rgb(255 255 255 / 60%);
+  }
+  .footer_field input[type='email'] {
+    flex: 1;
+    min-width: 0;
+    background: transparent;
+    border: 0;
+    font-size: 0.9375rem;
+    color: #fff;
+    outline: none;
+  }
+  .footer_field input::placeholder {
+    color: rgb(255 255 255 / 50%);
+  }
+  .footer_field button {
+    width: 40px;
+    height: 40px;
+    flex-shrink: 0;
+    border-radius: 2px;
+    background: #fff;
+    color: var(--color-ink);
+  }
+  .footer_bottom {
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 1rem;
+    padding-top: 24px;
+    border-top: 1px solid var(--color-line-dark);
+    color: rgb(255 255 255 / 50%);
+  }
+
+  @media (max-width: 1199px) {
+    .footer_main {
+      flex-direction: column;
+      gap: 48px;
+    }
+    .footer_brand {
+      width: auto;
+    }
+  }
+  @media (max-width: 767px) {
+    .footer_scrim {
+      background: linear-gradient(
+        180deg,
+        #0e0e0c 0%,
+        rgb(14 14 12 / 45%) 12%,
+        rgb(14 14 12 / 40%) 28%,
+        rgb(14 14 12 / 92%) 42%,
+        #0e0e0c 55%
+      );
+    }
+    .footer_cols {
+      flex-wrap: wrap;
+      gap: 40px 24px;
+    }
+    .footer_col {
+      flex: 1 1 40%;
+    }
+    .footer_news {
+      width: 100%;
+    }
+  }
+  /* Motion: road photo drifts slower than the page */
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      .footer_bg {
+        animation: footer-drift linear both;
+        animation-timeline: view();
+        animation-range: entry 0% exit 100%;
+      }
+    }
+  }
+  @keyframes footer-drift {
+    from {
+      transform: scale(1.15) translate3d(0, -6%, 0);
+    }
+    to {
+      transform: scale(1.15) translate3d(0, 4%, 0);
+    }
+  }
+</style>

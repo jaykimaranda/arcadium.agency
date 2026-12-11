@@ -1,0 +1,45 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+
+type Props = HTMLAttributes<'a'> & {
+  variant?: 'primary' | 'secondary';
+};
+
+const { variant = 'primary', class: className, ...rest } = Astro.props;
+---
+
+<a class:list={['button', `is-${variant}`, className]} {...rest}>
+  <slot />
+</a>
+
+<style>
+  .button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    padding: 0.875rem 1.5rem;
+    border-radius: var(--radius-md);
+    font-weight: 600;
+    text-decoration: none;
+    border: 1px solid transparent;
+    transition:
+      background-color var(--transition),
+      color var(--transition);
+  }
+  .is-primary {
+    background: var(--color-brand);
+    color: var(--color-brand-contrast);
+  }
+  .is-primary:hover {
+    filter: brightness(0.92);
+  }
+  .is-secondary {
+    background: transparent;
+    color: var(--color-text);
+    border-color: currentColor;
+  }
+  .is-secondary:hover {
+    background: var(--color-bg-alt);
+  }
+</style>

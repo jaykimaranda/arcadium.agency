@@ -1,0 +1,91 @@
+---
+import { Font } from 'astro:assets';
+import Seo from '@/components/global/Seo.astro';
+import JsonLd from '@/components/global/JsonLd.astro';
+import Header from '@/components/global/Header.astro';
+import Footer from '@/components/global/Footer.astro';
+import { site } from '@/lib/site';
+import '@/styles/global.css';
+
+interface Props {
+  title: string;
+  description?: string;
+  image?: string;
+  imageAlt?: string;
+  noindex?: boolean;
+  type?: 'website' | 'article';
+  publishedTime?: Date;
+  modifiedTime?: Date;
+  /** JSON-LD for this page (only describe what is visible on the page) */
+  schema?: object | object[];
+}
+
+const { schema, ...seo } = Astro.props;
+---
+
+<!doctype html>
+<html lang={site.lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <script is:inline>
+      document.documentElement.classList.add('js');
+    </script>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    <Font cssVariable="--font-sans" preload />
+    <Font cssVariable="--font-mono" />
+    <Seo {...seo} />
+    {schema && <JsonLd schema={schema} />}
+    <slot name="head" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">
+      Skip to content
+    </a>
+    <div class="page-wrapper">
+      <Header />
+      <main id="main" class="main-wrapper">
+        <slot />
+      </main>
+      <Footer />
+    </div>
+    <script>
+      // Reveal-on-scroll + number count-up. The only motion JS on the site.
+      const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const reveal = document.querySelectorAll<HTMLElement>('[data-reveal]');
+      const counters = document.querySelectorAll<HTMLElement>('[data-count]');
+
+      const countUp = (el: HTMLElement) => {
+        const to = Number(el.dataset.count);
+        const start = performance.now();
+        const tick = (now: number) => {
+          const t = Math.min(1, (now - start) / 1400);
+          el.textContent = String(Math.round(to * (1 - Math.pow(2, -10 * t))));
+          if (t < 1) requestAnimationFrame(tick);
+          else el.textContent = String(to);
+        };
+        requestAnimationFrame(tick);
+      };
+
+      if (reduce || !('IntersectionObserver' in window)) {
+        reveal.forEach((el) => el.classList.add('is-in'));
+      } else {
+        const io = new IntersectionObserver(
+          (entries) => {
+            for (const entry of entries) {
+              if (!entry.isIntersecting) continue;
+              const el = entry.target as HTMLElement;
+              if (el.dataset.count) countUp(el);
+              else el.classList.add('is-in');
+              io.unobserve(el);
+            }
+          },
+          { rootMargin: '0px 0px -8% 0px', threshold: 0.12 },
+        );
+        reveal.forEach((el) => io.observe(el));
+        counters.forEach((el) => io.observe(el));
+      }
+    </script>
+  </body>
+</html>

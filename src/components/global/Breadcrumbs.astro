@@ -1,0 +1,40 @@
+---
+import JsonLd from '@/components/global/JsonLd.astro';
+import { breadcrumbSchema } from '@/lib/schema';
+
+interface Props {
+  items: { name: string; path: string }[]; // include Home first; last item = current page
+}
+const { items } = Astro.props;
+---
+
+<nav aria-label="Breadcrumb" class="breadcrumbs">
+  <ol role="list">
+    {items.map((item, i) => (
+      <li>
+        {i < items.length - 1 ? (
+          <a href={item.path}>{item.name}</a>
+        ) : (
+          <span aria-current="page">{item.name}</span>
+        )}
+      </li>
+    ))}
+  </ol>
+</nav>
+<JsonLd schema={breadcrumbSchema(items, Astro.site)} />
+
+<style>
+  .breadcrumbs ol {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    list-style: none;
+    padding: 0;
+    font-size: var(--text-sm);
+    color: var(--color-text-muted);
+  }
+  .breadcrumbs li + li::before {
+    content: '/';
+    margin-right: 0.5rem;
+  }
+</style>

@@ -1,0 +1,239 @@
+---
+import Logo from '@/components/global/Logo.astro';
+import { site } from '@/lib/site';
+---
+
+<header class="nav_component">
+  <div class="nav_container">
+    <a href="/" class="nav_logo" aria-label={`${site.name} home`}>
+      <Logo />
+    </a>
+
+    <nav id="nav-menu" class="nav_menu" aria-label="Main">
+      <ul class="nav_list" role="list">
+        {site.nav.map((item) => (
+          <li>
+            <a href={item.href} class="nav_link mono">
+              {item.label}
+            </a>
+          </li>
+        ))}
+        <li class="nav_mobile-only">
+          <a href="/#contact" class="nav_link mono">
+            Contact
+          </a>
+        </li>
+      </ul>
+    </nav>
+
+    <div class="nav_actions">
+      <a href="/#contact" class="nav_link mono nav_contact">
+        Contact
+      </a>
+      <a href={site.bookingUrl} class="nav_cta">
+        Book a call
+      </a>
+      <button class="nav_button" aria-expanded="false" aria-controls="nav-menu">
+        <span class="sr-only">Menu</span>
+        <span class="nav_button-bar" aria-hidden="true"></span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<script>
+  const button = document.querySelector<HTMLButtonElement>('.nav_button');
+  const menu = document.querySelector<HTMLElement>('.nav_menu');
+  const setOpen = (open: boolean) => {
+    button?.setAttribute('aria-expanded', String(open));
+    menu?.classList.toggle('is-open', open);
+  };
+  button?.addEventListener('click', () => setOpen(button.getAttribute('aria-expanded') !== 'true'));
+  menu?.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => setOpen(false)));
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') setOpen(false);
+  });
+
+  // Hide on scroll down, reveal on scroll up.
+  // Stays visible near the top, while the mobile menu is open, and while it has keyboard focus.
+  const header = document.querySelector<HTMLElement>('.nav_component');
+  const THRESHOLD = 6;
+  const TOP_ZONE = 120;
+  let lastY = window.scrollY;
+  let ticking = false;
+
+  const updateHeader = () => {
+    ticking = false;
+    if (!header) return;
+    const y = window.scrollY;
+    const delta = y - lastY;
+    const pinned =
+      y < TOP_ZONE ||
+      button?.getAttribute('aria-expanded') === 'true' ||
+      header.contains(document.activeElement);
+    if (pinned) header.classList.remove('is-hidden');
+    else if (delta > THRESHOLD) header.classList.add('is-hidden');
+    else if (delta < -THRESHOLD) header.classList.remove('is-hidden');
+    if (Math.abs(delta) > THRESHOLD) lastY = y;
+  };
+
+  window.addEventListener(
+    'scroll',
+    () => {
+      if (!ticking) {
+        ticking = true;
+        requestAnimationFrame(updateHeader);
+      }
+    },
+    { passive: true },
+  );
+  header?.addEventListener('focusin', () => header.classList.remove('is-hidden'));
+</script>
+
+<style>
+  .nav_component {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: var(--color-paper);
+    border-bottom: 1px solid rgb(14 14 12 / 10%);
+    transition: transform 450ms var(--ease-out, ease);
+    will-change: transform;
+  }
+  .nav_component.is-hidden {
+    /* extra 24px so the drop shadow doesn't peek out */
+    transform: translate3d(0, calc(-100% - 24px), 0);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .nav_component {
+      transition: none;
+    }
+  }
+  .nav_container {
+    max-width: var(--frame-max);
+    margin-inline: auto;
+    height: 72px;
+    padding-inline: var(--rail-x);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .nav_logo {
+    width: 260px;
+    flex-shrink: 0;
+  }
+  .nav_list {
+    display: flex;
+    gap: 36px;
+  }
+  .nav_link {
+    font-size: 0.8125rem;
+    letter-spacing: 0.04em;
+    color: var(--color-ink);
+    transition: color var(--transition);
+  }
+  .nav_link:hover {
+    color: var(--color-accent);
+  }
+  .nav_actions {
+    width: 260px;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 24px;
+  }
+  .nav_cta {
+    display: inline-flex;
+    align-items: center;
+    height: 40px;
+    padding-inline: 20px;
+    border-radius: var(--radius-pill);
+    background: var(--color-accent);
+    color: var(--color-accent-ink);
+    font-size: 0.9375rem;
+    font-weight: 500;
+    transition: background-color var(--transition);
+  }
+  .nav_cta:hover {
+    background: #2a2ae6;
+  }
+  .nav_mobile-only,
+  .nav_button {
+    display: none;
+  }
+  .nav_button {
+    padding: 10px;
+    margin-right: -10px;
+  }
+  .nav_button-bar,
+  .nav_button-bar::before,
+  .nav_button-bar::after {
+    display: block;
+    width: 22px;
+    height: 2px;
+    background: currentColor;
+    position: relative;
+    content: '';
+    transition: transform var(--transition);
+  }
+  .nav_button-bar::before {
+    position: absolute;
+    top: -7px;
+  }
+  .nav_button-bar::after {
+    position: absolute;
+    top: 7px;
+  }
+  .nav_button[aria-expanded='true'] .nav_button-bar {
+    background: transparent;
+  }
+  .nav_button[aria-expanded='true'] .nav_button-bar::before {
+    transform: translateY(7px) rotate(45deg);
+  }
+  .nav_button[aria-expanded='true'] .nav_button-bar::after {
+    transform: translateY(-7px) rotate(-45deg);
+  }
+
+  @media (max-width: 991px) {
+    .nav_logo,
+    .nav_actions {
+      width: auto;
+    }
+    .nav_contact {
+      display: none;
+    }
+    .nav_button,
+    .nav_mobile-only {
+      display: block;
+    }
+    .nav_menu {
+      display: none;
+      position: absolute;
+      top: 72px;
+      left: 0;
+      right: 0;
+      background: var(--color-paper);
+      border-bottom: 1px solid rgb(14 14 12 / 10%);
+      padding: 1.5rem var(--pad-x) 2rem;
+    }
+    .nav_menu.is-open {
+      display: block;
+    }
+    .nav_list {
+      flex-direction: column;
+      gap: 1.25rem;
+    }
+    .nav_link {
+      font-size: 0.9375rem;
+    }
+  }
+  @media (max-width: 479px) {
+    .nav_cta {
+      padding-inline: 14px;
+      font-size: 0.875rem;
+    }
+    .nav_actions {
+      gap: 12px;
+    }
+  }
+</style>

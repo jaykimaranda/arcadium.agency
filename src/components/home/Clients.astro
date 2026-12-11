@@ -1,0 +1,367 @@
+---
+import { Image } from 'astro:assets';
+import { clientLedger, clientSlides } from '@/data/home';
+import { site } from '@/lib/site';
+
+const pad = (n: number) => String(n).padStart(2, '0');
+---
+
+<section class="clients is-dark" aria-roledescription="carousel" aria-labelledby="clients-tag">
+  {clientSlides.map((s, i) => (
+    <Image
+      src={s.image}
+      alt=""
+      class:list={['cover-img clients_bg', { 'is-active': i === 0 }]}
+      data-slide-bg={i}
+      widths={[768, 1280, 1920, 2880]}
+      sizes="100vw"
+    />
+  ))}
+  <div class="clients_scrim" aria-hidden="true"></div>
+
+  <div class="frame rails clients_frame">
+    <div class="clients_top">
+      <div class="clients_intro">
+        <p id="clients-tag" class="section-tag mono" data-reveal="fade">
+          005 · Clients
+        </p>
+        {clientSlides.map((s, i) => (
+          <h2 class="clients_title" data-slide={i} hidden={i !== 0} data-reveal="lines">
+            <span class="line">
+              <span class="dim" style="--l: 0">
+                {s.dim}
+              </span>
+            </span>
+            <span class="line">
+              <span style="--l: 1">{s.bright}</span>
+            </span>
+          </h2>
+        ))}
+      </div>
+      <div class="clients_pager" role="group" aria-label="Choose a client story">
+        {clientSlides.map((_, i) => (
+          <button class="clients_page mono" aria-pressed={i === 0 ? 'true' : 'false'} data-go={i}>
+            <span class="sr-only">Story </span>
+            {pad(i + 1)}
+          </button>
+        ))}
+      </div>
+    </div>
+
+    <ul class="clients_ledger" role="list">
+      {clientLedger.map((row, i) => (
+        <li class="clients_row" data-reveal style={`--i: ${i}`}>
+          <span class={`clients_client is-${row.clientStyle}`}>{row.client}</span>
+          <span class="clients_value">
+            {[row.value, row.accent ? <span class="clients_accent">{row.accent}</span> : null]}
+          </span>
+          <span class="clients_label mono">{row.label}</span>
+        </li>
+      ))}
+    </ul>
+
+    <div class="clients_bottom">
+      <div class="clients_quote-wrap" aria-live="polite">
+        {clientSlides.map((s, i) => (
+          <figure class="clients_quote" data-slide={i} hidden={i !== 0} data-reveal>
+            <blockquote>
+              <p>“{s.quote}”</p>
+            </blockquote>
+            <figcaption class="mono">
+              <span class="clients_name">{s.name}</span>
+              <span class="clients_role">{s.role}</span>
+            </figcaption>
+          </figure>
+        ))}
+      </div>
+      <div class="clients_actions" data-reveal="fade" style="--i: 2">
+        <a href={site.videoUrl} class="clients_watch">
+          <span class="clients_watch-icon" aria-hidden="true">
+            <svg width="10" height="12" viewBox="0 0 10 12">
+              <path d="M1 1 L9 6 L1 11 Z" fill="#fff"></path>
+            </svg>
+          </span>
+          <span class="mono">Watch the story · 1:20</span>
+        </a>
+        <a href="/#work" class="clients_all mono">
+          All client stories →
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  const root = document.querySelector<HTMLElement>('.clients');
+  if (root) {
+    const pages = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-go]'));
+    const show = (n: number) => {
+      root.querySelectorAll<HTMLElement>('[data-slide]').forEach((el) => {
+        el.hidden = Number(el.dataset.slide) !== n;
+      });
+      root.querySelectorAll<HTMLElement>('[data-slide-bg]').forEach((el) => {
+        el.classList.toggle('is-active', Number(el.dataset.slideBg) === n);
+      });
+      pages.forEach((p) => p.setAttribute('aria-pressed', String(Number(p.dataset.go) === n)));
+    };
+    pages.forEach((p) => p.addEventListener('click', () => show(Number(p.dataset.go))));
+  }
+</script>
+
+<style>
+  .clients {
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+  }
+  .clients_bg {
+    z-index: -2;
+    object-position: right center;
+    opacity: 0;
+    transition: opacity 500ms ease;
+  }
+  .clients_bg.is-active {
+    opacity: 1;
+  }
+  .clients_scrim {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(
+      90deg,
+      rgb(14 14 12 / 88%) 0%,
+      rgb(14 14 12 / 55%) 45%,
+      rgb(14 14 12 / 5%) 75%
+    );
+  }
+  .clients_frame {
+    min-height: clamp(760px, 66.7vw, 960px);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 3rem;
+    padding-top: clamp(4rem, 3rem + 3vw, 6rem);
+    padding-bottom: 56px;
+  }
+  .clients_frame > * {
+    position: relative;
+    z-index: 1;
+  }
+  .clients_top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 2rem;
+  }
+  .clients_intro {
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+    max-width: 960px;
+  }
+  .clients_title {
+    font-size: clamp(2.5rem, 1.6rem + 3.4vw, 4.5rem);
+    line-height: 1;
+    letter-spacing: -0.045em;
+    color: #fff;
+  }
+  .clients_title .dim {
+    color: rgb(255 255 255 / 50%);
+  }
+  .clients_title[hidden],
+  .clients_quote[hidden] {
+    display: none;
+  }
+  .clients_pager {
+    display: flex;
+    gap: 4px;
+    flex-shrink: 0;
+  }
+  .clients_page {
+    padding: 5px 8px;
+    border: 1px solid rgb(255 255 255 / 20%);
+    font-size: 0.6875rem;
+    color: rgb(255 255 255 / 70%);
+    transition:
+      background-color var(--transition),
+      color var(--transition);
+  }
+  .clients_page:hover {
+    border-color: rgb(255 255 255 / 60%);
+  }
+  .clients_page[aria-pressed='true'] {
+    background: #fff;
+    border-color: #fff;
+    color: var(--color-ink);
+  }
+  .clients_ledger {
+    max-width: 640px;
+    border-top: 1px solid rgb(255 255 255 / 18%);
+  }
+  .clients_row {
+    display: flex;
+    align-items: center;
+    min-height: 80px;
+    border-bottom: 1px solid rgb(255 255 255 / 18%);
+  }
+  .clients_client {
+    width: 200px;
+    flex-shrink: 0;
+    font-size: 1.375rem;
+    letter-spacing: -0.02em;
+    color: #fff;
+  }
+  .clients_client.is-sans-600 {
+    font-weight: 600;
+  }
+  .clients_client.is-sans-500 {
+    font-weight: 500;
+  }
+  .clients_client.is-mono-500 {
+    font-family: var(--font-mono);
+    font-weight: 500;
+    font-size: 1.25rem;
+    letter-spacing: 0.02em;
+  }
+  .clients_value {
+    width: 220px;
+    flex-shrink: 0;
+    font-size: clamp(2rem, 1.5rem + 1.6vw, 2.75rem);
+    line-height: 1.23;
+    letter-spacing: -0.045em;
+    color: #fff;
+  }
+  .clients_accent {
+    color: var(--color-accent);
+  }
+  .clients_label {
+    flex: 1;
+    font-size: 0.6875rem;
+    color: rgb(255 255 255 / 65%);
+  }
+  .clients_bottom {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 2rem;
+  }
+  .clients_quote-wrap {
+    max-width: 600px;
+  }
+  .clients_quote {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    padding-left: 20px;
+    border-left: 1px solid rgb(255 255 255 / 50%);
+  }
+  .clients_quote blockquote {
+    font-size: 1.375rem;
+    line-height: 1.36;
+    letter-spacing: -0.01em;
+    color: #fff;
+  }
+  .clients_quote figcaption {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    font-size: 0.6875rem;
+  }
+  .clients_name {
+    color: #fff;
+  }
+  .clients_role {
+    color: rgb(255 255 255 / 60%);
+  }
+  .clients_actions {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    padding: 8px 8px 8px 12px;
+    border-radius: var(--radius-pill);
+    background: rgb(14 14 12 / 35%);
+    flex-shrink: 0;
+  }
+  .clients_watch {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    color: rgb(255 255 255 / 75%);
+  }
+  .clients_watch .mono {
+    font-size: 0.6875rem;
+  }
+  .clients_watch-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: rgb(255 255 255 / 14%);
+  }
+  .clients_watch:hover {
+    color: #fff;
+  }
+  .clients_all {
+    display: inline-flex;
+    align-items: center;
+    height: 40px;
+    padding-inline: 18px;
+    border: 1px solid rgb(255 255 255 / 40%);
+    border-radius: var(--radius-pill);
+    background: rgb(14 14 12 / 55%);
+    color: #fff;
+  }
+  .clients_all:hover {
+    border-color: #fff;
+  }
+
+  @media (max-width: 767px) {
+    .clients_scrim {
+      background: linear-gradient(
+        0deg,
+        rgb(14 14 12 / 92%) 0%,
+        rgb(14 14 12 / 70%) 60%,
+        rgb(14 14 12 / 50%) 100%
+      );
+    }
+    .clients_top,
+    .clients_bottom {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+    .clients_row {
+      gap: 12px;
+    }
+    .clients_client {
+      width: 34%;
+      font-size: 1.0625rem;
+    }
+    .clients_value {
+      width: 30%;
+      font-size: 1.75rem;
+    }
+    .clients_quote blockquote {
+      font-size: 1.125rem;
+    }
+    .clients_actions {
+      flex-wrap: wrap;
+      border-radius: var(--radius-2);
+    }
+  }
+  /* Motion: slow zoom on the active photo */
+  @media (prefers-reduced-motion: no-preference) {
+    .clients_bg.is-active {
+      animation: ken-burns 9s var(--ease-out) both;
+    }
+  }
+  @keyframes ken-burns {
+    from {
+      transform: scale(1.12);
+    }
+    to {
+      transform: none;
+    }
+  }
+</style>

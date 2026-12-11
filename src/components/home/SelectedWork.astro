@@ -1,0 +1,465 @@
+---
+import { Image } from 'astro:assets';
+import { workFilters } from '@/data/home';
+
+const pad = (n: number) => String(n).padStart(2, '0');
+---
+
+<section id="work" class="work is-dark" aria-labelledby="work-heading">
+  <div class="frame rails work_frame">
+    <div class="work_head">
+      <div class="work_head-left">
+        <p class="section-tag mono" data-reveal="fade">
+          001 · Selected work
+        </p>
+        <h2 id="work-heading" class="work_title" data-reveal="lines">
+          <span class="line">
+            <span class="dim" style="--l: 0">
+              Recent launches.
+            </span>
+          </span>
+          <span class="line">
+            <span style="--l: 1">Real companies, real pipeline.</span>
+          </span>
+        </h2>
+      </div>
+      <a href="/#work" class="work_all mono" data-reveal="fade" style="--i: 3">
+        See all 12 projects →
+      </a>
+    </div>
+
+    <div class="work_filters" data-reveal style="--i: 2">
+      <div class="work_tabs" role="tablist" aria-label="Filter projects">
+        {workFilters.map((f, i) => (
+          <button
+            class="work_tab mono"
+            role="tab"
+            id={`work-tab-${f.id}`}
+            aria-controls={`work-panel-${f.id}`}
+            aria-selected={i === 0 ? 'true' : 'false'}
+            tabindex={i === 0 ? 0 : -1}
+            data-label={f.label}
+            data-total={f.total}
+            data-shown={f.cases.length}
+          >
+            <span>{f.label}</span>
+            <span class="work_tab-count">{f.total}</span>
+          </button>
+        ))}
+      </div>
+      <p class="work_status mono" aria-live="polite">
+        Showing {workFilters[0].cases.length} of {workFilters[0].total}
+      </p>
+    </div>
+
+    {workFilters.map((f, fi) => (
+      <div
+        class="work_panel"
+        role="tabpanel"
+        id={`work-panel-${f.id}`}
+        aria-labelledby={`work-tab-${f.id}`}
+        hidden={fi !== 0}
+      >
+        {f.cases.map((c, i) => (
+          <article class="case" data-n={i + 1}>
+            <Image
+              src={c.image}
+              alt=""
+              class="cover-img case_img"
+              widths={[640, 960, 1312, 1920, 2624]}
+              sizes="(max-width: 1440px) 92vw, 1312px"
+            />
+            <div class="case_scrim" aria-hidden="true" />
+            <div class="case_top">
+              <p class="case_meta mono">
+                {pad(i + 1)} / {pad(f.cases.length)} · {c.meta}
+              </p>
+              <p class="case_badge mono">
+                <span class="dot is-signal" />
+                Live · {c.platform}
+              </p>
+            </div>
+            <div class="case_bottom" data-reveal>
+              <div class="case_text">
+                <h3 class="case_name">{c.client}</h3>
+                <p class="case_summary">{c.summary}</p>
+              </div>
+              <div class="case_side">
+                <p class="case_metric">
+                  <span class="case_metric-value">
+                    {[
+                      c.metric.value,
+                      c.metric.accent ? <span class="case_accent">{c.metric.accent}</span> : null,
+                    ]}
+                  </span>
+                  <span class="case_metric-label mono">{c.metric.label}</span>
+                </p>
+                {c.href && (
+                  <a href={c.href} class="pill mono case_cta" rel="noopener">
+                    Read the case study <span class="sr-only">for {c.client}</span> →
+                  </a>
+                )}
+              </div>
+            </div>
+          </article>
+        ))}
+      </div>
+    ))}
+  </div>
+</section>
+
+<script>
+  const tabs = Array.from(document.querySelectorAll<HTMLButtonElement>('.work_tab'));
+  const status = document.querySelector<HTMLElement>('.work_status');
+
+  function select(tab: HTMLButtonElement, focus = false) {
+    tabs.forEach((t) => {
+      const on = t === tab;
+      t.setAttribute('aria-selected', String(on));
+      t.tabIndex = on ? 0 : -1;
+      const panel = document.getElementById(t.getAttribute('aria-controls') ?? '');
+      if (panel) panel.hidden = !on;
+    });
+    if (status) {
+      const { label, total, shown } = tab.dataset;
+      status.textContent =
+        label === 'All'
+          ? `Showing ${shown} of ${total}`
+          : `Showing ${shown} of ${total} · ${label}`;
+    }
+    if (focus) tab.focus();
+  }
+
+  tabs.forEach((tab, i) => {
+    tab.addEventListener('click', () => select(tab));
+    tab.addEventListener('keydown', (e) => {
+      const dir = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+      if (!dir) return;
+      e.preventDefault();
+      select(tabs[(i + dir + tabs.length) % tabs.length], true);
+    });
+  });
+</script>
+
+<style>
+  .work_frame {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    padding-block: clamp(5rem, 3rem + 5vw, 7.5rem);
+  }
+  .work_frame > * {
+    position: relative;
+    z-index: 1;
+  }
+  .work_head {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 2rem;
+    padding-bottom: 16px;
+  }
+  .work_head-left {
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+  }
+  .work_title {
+    font-size: var(--text-h2-xl);
+    line-height: 0.98;
+    letter-spacing: var(--tracking-display);
+    color: #fff;
+  }
+  .work_title .dim {
+    color: rgb(255 255 255 / 45%);
+  }
+  .work_all {
+    flex-shrink: 0;
+    color: #fff;
+    white-space: nowrap;
+  }
+  .work_all:hover {
+    color: var(--color-signal);
+  }
+  .work_filters {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+    padding-bottom: 16px;
+  }
+  .work_tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .work_tab {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    height: 40px;
+    padding-inline: 18px;
+    border: 1px solid rgb(255 255 255 / 22%);
+    border-radius: var(--radius-pill);
+    color: rgb(255 255 255 / 85%);
+    transition:
+      background-color var(--transition),
+      color var(--transition);
+  }
+  .work_tab:hover {
+    border-color: rgb(255 255 255 / 50%);
+  }
+  .work_tab-count {
+    font-size: 0.6875rem;
+    color: rgb(255 255 255 / 45%);
+  }
+  .work_tab[aria-selected='true'] {
+    background: #fff;
+    border-color: #fff;
+    color: var(--color-ink);
+  }
+  .work_tab[aria-selected='true'] .work_tab-count {
+    color: rgb(14 14 12 / 50%);
+  }
+  .work_status {
+    color: rgb(255 255 255 / 50%);
+  }
+  .work_panel {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+  }
+  .work_panel[hidden] {
+    display: none;
+  }
+
+  .case {
+    position: relative;
+    height: clamp(520px, 52.8vw, 760px);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 40px 48px 44px;
+    border-radius: var(--radius-2);
+    overflow: clip;
+    background: var(--color-ink-2);
+  }
+  .case_scrim {
+    position: absolute;
+    inset: 0;
+    background:
+      linear-gradient(0deg, rgb(14 14 12 / 75%) 0%, rgb(14 14 12 / 0%) 45%),
+      linear-gradient(
+        90deg,
+        rgb(14 14 12 / 85%) 0%,
+        rgb(14 14 12 / 45%) 40%,
+        rgb(14 14 12 / 0%) 65%
+      );
+  }
+  .case_top,
+  .case_bottom {
+    position: relative;
+    display: flex;
+    justify-content: space-between;
+    gap: 1.5rem;
+  }
+  .case_top {
+    align-items: center;
+  }
+  .case_bottom {
+    align-items: flex-end;
+  }
+  .case_meta {
+    color: rgb(255 255 255 / 75%);
+  }
+  .case_badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    height: 30px;
+    padding-inline: 12px;
+    border: 1px solid rgb(255 255 255 / 20%);
+    border-radius: var(--radius-pill);
+    background: rgb(14 14 12 / 60%);
+    font-size: 0.6875rem;
+    color: #fff;
+    white-space: nowrap;
+  }
+  .case_text {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    max-width: 720px;
+  }
+  .case_name {
+    font-size: var(--text-case);
+    line-height: 0.91;
+    letter-spacing: -0.055em;
+    color: #fff;
+  }
+  .case_summary {
+    max-width: 560px;
+    font-size: clamp(1.125rem, 1rem + 0.5vw, 1.5rem);
+    line-height: 1.33;
+    letter-spacing: -0.015em;
+    color: rgb(255 255 255 / 80%);
+  }
+  .case_side {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 18px;
+    flex-shrink: 0;
+  }
+  .case_metric {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 6px;
+  }
+  .case_metric-value {
+    font-size: clamp(2.5rem, 1.8rem + 2.4vw, 4rem);
+    line-height: 1;
+    letter-spacing: -0.045em;
+    color: #fff;
+    white-space: nowrap;
+  }
+  .case_accent {
+    color: var(--color-accent);
+  }
+  .case_metric-label {
+    font-size: 0.6875rem;
+    color: rgb(255 255 255 / 65%);
+  }
+  .case_cta {
+    font-size: var(--text-label);
+  }
+
+  @media (max-width: 767px) {
+    .work_head {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+    .case {
+      height: auto;
+      min-height: 560px;
+      padding: 24px 20px;
+      gap: 2rem;
+    }
+    .case_top {
+      flex-wrap: wrap;
+      gap: 0.75rem;
+    }
+    .case_bottom {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+    .case_side,
+    .case_metric {
+      align-items: flex-start;
+    }
+    .case_scrim {
+      background: linear-gradient(
+        0deg,
+        rgb(14 14 12 / 90%) 0%,
+        rgb(14 14 12 / 35%) 70%,
+        rgb(14 14 12 / 20%) 100%
+      );
+    }
+  }
+
+  /* ---------- Motion ---------- */
+  .work_tab {
+    transition:
+      background-color var(--transition),
+      color var(--transition),
+      border-color var(--transition),
+      transform 300ms var(--ease-out);
+  }
+  .work_tab:active {
+    transform: scale(0.96);
+  }
+  .case_cta {
+    transition:
+      background-color var(--transition),
+      transform 300ms var(--ease-out);
+  }
+  .case_cta:hover {
+    transform: translateX(4px);
+  }
+
+  /* Stacking cards: each case sticks, the next one slides over it */
+  @media (min-width: 768px) and (min-height: 820px) {
+    .case {
+      position: sticky;
+      top: 96px;
+      transform-origin: 50% 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    /* Filter switch: new set rises in */
+    .work_panel:not([hidden]) {
+      animation: work-swap 700ms var(--ease-out) both;
+    }
+
+    @supports (animation-timeline: view()) {
+      /* Photo drifts inside its frame as the card moves */
+      .case_img {
+        animation: case-drift linear both;
+        animation-timeline: view();
+        animation-range: entry 0% exit 100%;
+      }
+
+      /* As the next card arrives, the current one recedes into the stack */
+      @media (min-width: 768px) and (min-height: 820px) {
+        .work_panel {
+          timeline-scope: --case-2, --case-3;
+        }
+        .case[data-n='2'] {
+          view-timeline-name: --case-2;
+        }
+        .case[data-n='3'] {
+          view-timeline-name: --case-3;
+        }
+        .case[data-n='1'],
+        .case[data-n='2'] {
+          animation: case-recede linear both;
+          animation-range: entry 0% entry 100%;
+        }
+        .case[data-n='1'] {
+          animation-timeline: --case-2;
+        }
+        .case[data-n='2'] {
+          animation-timeline: --case-3;
+        }
+      }
+    }
+  }
+
+  @keyframes work-swap {
+    from {
+      opacity: 0;
+      transform: translate3d(0, 40px, 0);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  @keyframes case-drift {
+    from {
+      transform: scale(1.14) translate3d(0, -5%, 0);
+    }
+    to {
+      transform: scale(1.14) translate3d(0, 5%, 0);
+    }
+  }
+  @keyframes case-recede {
+    to {
+      transform: scale(0.92);
+      filter: brightness(0.45);
+    }
+  }
+</style>

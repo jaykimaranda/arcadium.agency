@@ -1,0 +1,54 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { site } from '@/lib/site';
+---
+
+<BaseLayout title="Page not found" noindex>
+  <section class="nf">
+    <div class="frame rails nf_frame">
+      <p class="section-tag mono">404</p>
+      <h1 class="nf_title">
+        <span class="dim">This page moved</span>
+        <br />
+        or never existed.
+      </h1>
+      <div class="nf_actions">
+        <a href="/" class="btn btn-ink btn-sm">
+          <span>Back to home</span>
+          <span aria-hidden="true">→</span>
+        </a>
+        <a href={site.bookingUrl} class="btn btn-accent btn-sm">
+          <span>Book a call</span>
+          <span aria-hidden="true">→</span>
+        </a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .nf_frame {
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+    padding-block: var(--space-section);
+    min-height: 60vh;
+  }
+  .nf_frame > * {
+    position: relative;
+    z-index: 1;
+  }
+  .nf_title {
+    font-size: var(--text-h2-xl);
+    line-height: 1;
+    letter-spacing: var(--tracking-display);
+  }
+  .nf_title .dim {
+    color: var(--color-stone-500);
+  }
+  .nf_actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+</style>

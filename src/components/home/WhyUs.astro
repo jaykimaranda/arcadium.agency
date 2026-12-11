@@ -1,0 +1,149 @@
+---
+import { Image } from 'astro:assets';
+import { whyCards } from '@/data/home';
+---
+
+<section id="about" class="why" aria-labelledby="why-heading">
+  <div class="frame rails why_frame">
+    <div class="why_intro">
+      <p class="section-tag mono" data-reveal="fade">
+        002 · Why Arcadium
+      </p>
+      <h2 id="why-heading" class="section-title" data-reveal="lines">
+        <span class="line">
+          <span>
+            <span class="dim">A small senior team. </span>Every site built like a product.
+          </span>
+        </span>
+      </h2>
+    </div>
+    <p class="why_lead" data-reveal style="--i: 2">
+      You work directly with the people who design and build your site. No account managers, no
+      handoffs. We plan around how your buyers decide, build on Webflow with Client-First, and hand
+      you a site your team can update on day one.
+    </p>
+
+    <ul class="why_grid" role="list">
+      {whyCards.map((card, i) => (
+        <li class="why_card" data-reveal style={`--i: ${i + 1}`}>
+          <div class="why_media">
+            <Image
+              src={card.image}
+              alt=""
+              class="cover-img"
+              widths={[400, 746]}
+              sizes="(max-width: 767px) 90vw, 373px"
+            />
+          </div>
+          <h3 class="why_card-title mono">{card.title}</h3>
+          <p class="why_card-text">{card.text}</p>
+          <a href={card.href} class="why_card-link mono">
+            <span aria-hidden="true">↙ </span>
+            {card.link}
+          </a>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<style>
+  .why {
+    background: var(--color-paper);
+    border-top: 1px solid var(--color-line);
+  }
+  .why_frame {
+    display: grid;
+    grid-template-columns: 560px 1fr;
+    column-gap: 64px;
+    row-gap: 80px;
+    padding-block: var(--space-section);
+  }
+  .why_frame > * {
+    position: relative;
+    z-index: 1;
+  }
+  .why_intro {
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+  }
+  .why_intro .section-title {
+    color: #000;
+  }
+  .why_lead {
+    padding-top: 56px;
+    max-width: 620px;
+    font-size: clamp(1.0625rem, 1rem + 0.3vw, 1.25rem);
+    line-height: 1.5;
+    letter-spacing: -0.005em;
+    color: var(--color-stone-700);
+  }
+  .why_grid {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    border-top: 1px solid var(--color-stone-300);
+    border-left: 1px solid var(--color-stone-300);
+  }
+  .why_card {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    padding: 32px;
+    background: var(--color-stone-50);
+    border-right: 1px solid var(--color-stone-300);
+    border-bottom: 1px solid var(--color-stone-300);
+  }
+  .why_media {
+    position: relative;
+    height: 240px;
+    border: 1px solid var(--color-stone-300);
+    background: var(--color-paper);
+    overflow: hidden;
+  }
+  .why_card-title {
+    padding-top: 8px;
+    font-size: 0.8125rem;
+    font-weight: 400;
+    color: #000;
+  }
+  .why_card-text {
+    font-size: var(--text-body);
+    line-height: 1.47;
+    color: var(--color-stone-700);
+    flex: 1;
+  }
+  .why_card-link {
+    color: #000;
+  }
+  .why_card-link:hover {
+    color: var(--color-accent);
+  }
+
+  @media (max-width: 991px) {
+    .why_frame {
+      grid-template-columns: 1fr;
+      row-gap: 40px;
+    }
+    .why_lead {
+      padding-top: 0;
+    }
+    .why_grid {
+      grid-template-columns: 1fr;
+    }
+    .why_card {
+      padding: 24px;
+    }
+  }
+  /* Motion */
+  .why_media :global(img) {
+    transition: transform 900ms var(--ease-out);
+  }
+  .why_card:hover .why_media :global(img) {
+    transform: scale(1.06);
+  }
+  .why_card-link {
+    transition: color var(--transition);
+  }
+</style>

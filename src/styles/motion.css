@@ -1,0 +1,182 @@
+/* =========================================================================
+   Motion system — CSS-first, ~1 KB of JS total (see BaseLayout reveal script)
+   - [data-reveal]        : revealed when scrolled into view (.is-in added by JS)
+   - .load-*              : hero choreography on page load (pure CSS, no JS)
+   - scroll-driven        : @supports (animation-timeline: view()) only
+   Everything is opt-in to motion: reduced-motion users get static content,
+   and hidden states only apply once <html class="js"> is set.
+   ========================================================================= */
+
+:root {
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --stagger: 90ms;
+}
+
+/* Headings split into lines (works without JS too) */
+.line {
+  display: block;
+}
+
+/* ---------- Micro-interactions (always on, tiny) ---------- */
+.btn > span:last-child,
+.pill-arrow {
+  transition: transform 300ms var(--ease-out);
+}
+.btn:hover > span:last-child {
+  transform: translateX(4px);
+}
+.btn[href='/#work']:hover > span:last-child {
+  transform: translateY(3px);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* ---------- Reveal on scroll ---------- */
+  .js [data-reveal] {
+    opacity: 0;
+    transform: translate3d(0, 32px, 0);
+    transition:
+      opacity 900ms var(--ease-out),
+      transform 1100ms var(--ease-out);
+    transition-delay: calc(var(--i, 0) * var(--stagger));
+  }
+  .js [data-reveal='fade'] {
+    transform: none;
+  }
+  .js [data-reveal='scale'] {
+    transform: scale(0.96);
+  }
+  .js [data-reveal='clip'] {
+    opacity: 1;
+    transform: none;
+    clip-path: inset(0 0 100% 0);
+    transition: clip-path 1200ms var(--ease-in-out);
+  }
+  .js [data-reveal].is-in {
+    opacity: 1;
+    transform: none;
+  }
+  .js [data-reveal='clip'].is-in {
+    clip-path: inset(0);
+  }
+
+  /* Masked line-by-line headline reveal */
+  .js [data-reveal='lines'] {
+    opacity: 1;
+    transform: none;
+  }
+  .js [data-reveal='lines'] .line {
+    overflow: clip;
+    padding-bottom: 0.1em;
+    margin-bottom: -0.1em;
+  }
+  .js [data-reveal='lines'] .line > span {
+    display: inline-block;
+    transform: translate3d(0, 110%, 0);
+    transition: transform 1150ms var(--ease-out);
+    transition-delay: calc(var(--l, 0) * 120ms + var(--i, 0) * var(--stagger));
+  }
+  .js [data-reveal='lines'].is-in .line > span {
+    transform: none;
+  }
+
+  /* ---------- Page-load choreography (hero) ---------- */
+  .load-lines .line {
+    overflow: clip;
+    padding-bottom: 0.1em;
+    margin-bottom: -0.1em;
+  }
+  .load-lines .line > span {
+    display: inline-block;
+    animation: line-up 1200ms var(--ease-out) both;
+    animation-delay: calc(var(--l, 0) * 130ms + 120ms);
+  }
+  .load-up {
+    animation: fade-up 1000ms var(--ease-out) both;
+    animation-delay: var(--d, 0ms);
+  }
+  .load-fade {
+    animation: fade-in 900ms ease both;
+    animation-delay: var(--d, 0ms);
+  }
+  .load-pop {
+    animation: pop-in 800ms var(--ease-out) both;
+    animation-delay: var(--d, 0ms);
+  }
+  .load-settle {
+    animation: settle 1800ms var(--ease-out) both;
+  }
+  .load-rail {
+    transform-origin: top;
+    animation: rail-draw 1400ms var(--ease-in-out) both;
+    animation-delay: var(--d, 0ms);
+  }
+
+  /* ---------- Header: gains depth once you scroll ---------- */
+  @supports (animation-timeline: scroll()) {
+    .nav_component {
+      animation: nav-depth linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0 160px;
+    }
+  }
+}
+
+@keyframes line-up {
+  from {
+    transform: translate3d(0, 110%, 0);
+  }
+  to {
+    transform: none;
+  }
+}
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 24px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes pop-in {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes settle {
+  from {
+    transform: scale(1.08);
+  }
+  to {
+    transform: none;
+  }
+}
+@keyframes rail-draw {
+  from {
+    transform: scaleY(0);
+  }
+  to {
+    transform: none;
+  }
+}
+@keyframes nav-depth {
+  to {
+    box-shadow: 0 10px 30px -18px rgb(14 14 12 / 35%);
+    border-bottom-color: transparent;
+  }
+}
