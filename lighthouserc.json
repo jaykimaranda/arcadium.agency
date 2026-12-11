@@ -2,10 +2,7 @@
   "ci": {
     "collect": {
       "staticDistDir": "./dist",
-      "url": [
-        "/",
-        "/404.html"
-      ],
+      "url": ["/", "/404.html"],
       "numberOfRuns": 3,
       "settings": {
         "preset": "desktop"
